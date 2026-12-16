@@ -842,7 +842,7 @@ window.createFlatScene = function createFlatScene(canvas) {
     const portrait = ih > iw * 1.05, wide = W > H * 1.08;
     // A vertical clip or portrait photo gets a soft ambient backdrop on wide
     // screens instead of being blown up and cropped to a few pixels wide.
-    const contain = portrait && wide;
+    const contain = portrait && wide && kind !== 'video';
     const scale = (contain ? Math.min(W / iw, H / ih) : Math.max(W / iw, H / ih)) * zoom;
     const sw = iw * scale, sh = ih * scale;
     const covers = sw >= W - .5 && sh >= H - .5;
@@ -875,7 +875,7 @@ window.createFlatScene = function createFlatScene(canvas) {
         const xx = (f.x + t * .011 * f.drift * (.25 + wind) +
           Math.sin(t * f.sway + f.phase) * f.amp) % 1;
         const size = Math.max(1.2, (f.size + f.depth * .0075) * H);
-        ctx.globalAlpha = (.24 + .55 * f.depth) * f.bright * amount;
+        ctx.globalAlpha = (.13 + .31 * f.depth) * f.bright * amount;
         ctx.drawImage(flakeCanvas, xx * W - size / 2, yy * H - size / 2, size, size);
       }
       ctx.restore();
