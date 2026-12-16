@@ -10,7 +10,7 @@
 :root{color-scheme:dark;--glass:rgba(12,22,35,.55);--stroke:rgba(255,255,255,.23);--bottom:max(28px,env(safe-area-inset-bottom));--pad:clamp(22px,3vw,54px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;overflow:hidden;height:100%;background:#111b2a;color:#fff;font:14px/1.45 "PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
-#world,#forest,#cover,#chrome,#shade,#flash{position:fixed;inset:0;width:100%;height:100%}
+#world,#forest,#flat,#cover,#chrome,#shade,#flash{position:fixed;inset:0;width:100%;height:100%}
 #grade{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 47%,transparent 38%,rgba(4,10,22,.10) 68%,rgba(2,7,16,.32) 100%)}
 canvas{display:block;cursor:grab;touch-action:none;outline:0;-webkit-touch-callout:none}
 canvas:active{cursor:grabbing}
@@ -36,6 +36,7 @@ header{position:absolute;top:max(env(safe-area-inset-top),var(--pad));left:max(e
 body.quiet #chrome{opacity:0;visibility:hidden;transition:opacity .38s,visibility 0s .38s}
 body.quiet canvas:not(:active){cursor:none}
 body.show-menu #walk-ui{visibility:hidden}
+body.flat-mode #auto{display:none!important}
 body.show-menu #hint{display:none}
 #origin{gap:14px;text-align:left;text-shadow:0 1px 10px #0b172da6}
 #origin>svg{height:49px;width:49px;filter:drop-shadow(0 1px 4px #07132277);stroke-width:1.2}
@@ -71,7 +72,7 @@ body.show-menu #hint{display:none}
 .close{width:40px;height:40px;margin-right:-8px;border-radius:50%}
 .close svg{width:18px;height:18px}
 #locations{width:min(670px,calc(100vw - 26px))}
-#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .panel{max-height:calc(100vh - var(--bottom) - 92px - env(safe-area-inset-top));max-height:calc(100dvh - var(--bottom) - 92px - env(safe-area-inset-top));overflow:auto;overscroll-behavior:contain}
 .spot b{position:absolute;top:7px;left:7px;border-radius:12px;padding:2px 6px;background:#101d2ec9;letter-spacing:.04em;font-size:10px;font-weight:500}
 .spot{position:relative;overflow:hidden;border-radius:13px;isolation:isolate;aspect-ratio:1.19;box-shadow:inset 0 0 0 1px #ffffff21}
@@ -103,7 +104,6 @@ input::-moz-range-thumb{width:17px;height:17px;border:0;border-radius:100%;backg
  #grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  #locations{width:min(414px,calc(100vw - 26px))}
  .spot{aspect-ratio:1.78}
- .spot:last-child{grid-column:span 2;aspect-ratio:3.7}
  #bar{width:min(400px,calc(100vw - 22px))}
  #dock{padding:5px;gap:0}
  #dock button{padding:0;gap:6px;flex:1;font-size:13px;min-height:46px;letter-spacing:0}
@@ -129,11 +129,10 @@ input::-moz-range-thumb{width:17px;height:17px;border:0;border-radius:100%;backg
 @media(max-height:610px){
  body.show-menu header{visibility:hidden}
  .spot{aspect-ratio:2}
- .spot:last-child{aspect-ratio:4.15}
 }
 @media(max-height:500px){
  :root{--pad:14px;--bottom:max(12px,env(safe-area-inset-bottom))}
- #grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+ #grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
  #locations{width:min(660px,calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));padding:14px}
  #locations .spot{grid-column:auto;aspect-ratio:1.27}
  .spot span{letter-spacing:0;font-size:12px;margin-bottom:6px}
@@ -142,7 +141,7 @@ input::-moz-range-thumb{width:17px;height:17px;border:0;border-radius:100%;backg
  #dock button{padding:0 11px}
 }
 @media(max-width:690px) and (max-height:500px){#dock button{padding:0} .spot b{font-size:9px;padding:1px 4px;top:5px;left:5px}}
-@media(max-width:480px) and (max-height:500px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))} #locations .spot{aspect-ratio:2} #locations .spot:last-child{grid-column:span 2;aspect-ratio:4.2}}
+@media(max-width:480px) and (max-height:500px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))} #locations .spot{aspect-ratio:2}}
 #weather .field{margin-top:11px}
 #weather .field .row{height:23px;margin-bottom:1px}
 #weather .field output{font-size:12px}
@@ -217,6 +216,7 @@ THE SOFTWARE.
 </svg>
 <canvas id="world" tabindex="0" aria-label="雪地实景全景。拖动画面或按方向键环顾，滚轮缩放，空格自动环视，数字 1 至 5 换景，H 键隐藏工具栏。"></canvas>
 <canvas id="forest" hidden tabindex="0" aria-label="雪中散步。用 WASD 或摇杆走动，按住 Shift 快走，拖动画面环顾四周。"></canvas>
+<canvas id="flat" hidden tabindex="0" aria-label="雪景照片或视频。拖动平移画面，滚轮或双指缩放。"></canvas>
 <div id="cover" class="first loading"><img alt="" src="assets/opening.webp"><span>走进雪里</span></div>
 <div id="flash"></div>
 <div id="grade"></div>
@@ -241,7 +241,8 @@ THE SOFTWARE.
 <button class="spot" aria-pressed="false"><img alt="" draggable="false" src="assets/walk1.webp"><span>雪松小径</span></button>
 <button class="spot" aria-pressed="false"><img alt="" draggable="false" src="assets/walk2.webp"><span>冰湖晨光</span></button>
 <button class="spot" aria-pressed="false"><img alt="" draggable="false" src="assets/walk3.webp"><span>静夜长桥</span></button>
-<button class="spot" aria-pressed="false"><img alt="" draggable="false" src="assets/walk4.webp"><span>林中木屋</span></button></div>
+<button class="spot" aria-pressed="false"><img alt="" draggable="false" src="assets/walk4.webp"><span>林中木屋</span></button>
+<button class="spot" aria-pressed="false"><img alt="" draggable="false" src="assets/walk5.webp"><span>雪夜街景</span></button></div>
    </div>
    <div class="panel glass" id="weather" hidden>
      <div class="row"><h2><label for="range">雪量</label><output for="range" id="reading"></output></h2><button class="close" aria-label="关闭氛围设置"><svg><use href="#x"/></svg></button></div>
@@ -292,7 +293,7 @@ THE SOFTWARE.
 <div id="toast" role="status"></div>
 <script>
 window.snowAsset=function(key){
- const refs={"gable":"assets/gable.webp","shop":"assets/shop.webp","pine":"assets/pine.webp","snow":"assets/snow.webp","bark":"assets/bark.webp","norm":"assets/norm.webp","arm":"assets/arm.webp","dusk":"assets/dusk.jpg","boughs":"assets/boughs.webp","timber":"assets/timber.jpg","pano0":"assets/pano0.jpg","lite0":"assets/lite0.jpg","pano1":"assets/pano1.jpg","lite1":"assets/lite1.jpg","pano2":"assets/pano2.jpg","lite2":"assets/lite2.webp","pano3":"assets/pano3.jpg","lite3":"assets/lite3.webp","thumb0":"assets/walk0.webp","thumb1":"assets/walk1.webp","thumb2":"assets/walk2.webp","thumb3":"assets/walk3.webp","thumb4":"assets/walk4.webp","poster":"assets/opening.webp"};
+ const refs={"gable":"assets/gable.webp","shop":"assets/shop.webp","pine":"assets/pine.webp","snow":"assets/snow.webp","bark":"assets/bark.webp","norm":"assets/norm.webp","arm":"assets/arm.webp","dusk":"assets/dusk.jpg","boughs":"assets/boughs.webp","timber":"assets/timber.jpg","pano0":"assets/pano0.jpg","lite0":"assets/lite0.jpg","pano1":"assets/pano1.jpg","lite1":"assets/lite1.jpg","pano2":"assets/pano2.jpg","lite2":"assets/lite2.webp","pano3":"assets/pano3.jpg","lite3":"assets/lite3.webp","thumb0":"assets/walk0.webp","thumb1":"assets/walk1.webp","thumb2":"assets/walk2.webp","thumb3":"assets/walk3.webp","thumb4":"assets/walk4.webp","thumb5":"assets/walk5.webp","poster":"assets/opening.webp"};
  if(document.getElementById('asset-pano0')&&/^lite[01]/.test(key))key=key.replace('lite','pano');
  if(document.getElementById('asset-pano0') && /^pano[23]/.test(key) && matchMedia('(pointer:coarse)').matches)key=key.replace('pano','lite');
  const local=document.getElementById('asset-'+key);
@@ -304,6 +305,12 @@ window.snowModel=function(key){
  const local=document.getElementById('model-'+key);
  if(local)return 'data:model/gltf-binary;base64,'+local.textContent.trim();
  return {"spruce-hero":"assets/models/spruce-hero.glb","spruce-lite":"assets/models/spruce-lite.glb"}[key];
+};
+window.snowScenes=[{"id":"town","name":"灯火小镇","subtitle":"WINTER TOWN","kind":"pano3d","thumb":"walk0.webp","yaw":0.42,"pitch":5,"audio":0},{"id":"pines","name":"雪松小径","subtitle":"WINTER FOREST","kind":"pano3d","thumb":"walk1.webp","yaw":0.859,"pitch":5,"audio":1},{"id":"lake","name":"冰湖晨光","subtitle":"FROZEN LAKE","kind":"pano3d","thumb":"walk2.webp","yaw":0.597,"pitch":3,"audio":2},{"id":"bridge","name":"静夜长桥","subtitle":"NIGHT BRIDGE","kind":"pano3d","thumb":"walk3.webp","yaw":0.612,"pitch":4,"audio":3},{"id":"walk","name":"林中木屋","subtitle":"WOODLAND CABIN","kind":"3d","thumb":"walk4.webp","yaw":0,"pitch":0,"audio":4},{"id":"snownight","name":"雪夜街景","subtitle":"SNOW NIGHT · LIVE","kind":"video","media":"snownight","thumb":"walk5.webp","yaw":0,"pitch":0,"audio":0,"credit":"用户提供的雪景视频"}];
+window.snowMedia=function(key){
+ const local=document.getElementById('media-'+key);
+ if(local)return 'data:'+local.dataset.type+';base64,'+local.textContent.trim();
+ return {"snownight":"assets/media/snow-night.mp4"}[key];
 };'use strict';
 function snowRenderer(canvas) {
   const g=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'default'});
@@ -717,6 +724,164 @@ window.createSnowFallback = function createSnowFallback(canvas) {
     if(intensity>0)snow(yaw,pitch,tanX,tanY,time,intensity,wind);
   }
   return {load,draw};
+};
+
+;
+// Flat stills and short videos with pan / zoom and a lightweight live snow
+// layer. This path needs only a 2D canvas, so it also works when WebGL is
+// unavailable and stays light on phones.
+window.createFlatScene = function createFlatScene(canvas) {
+  'use strict';
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seq = 0, image = null, video = null, backdrop = null, ready = false;
+  let iw = 0, ih = 0, kind = '';
+  let seed = 80719;
+  const rand = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const flakeCanvas = document.createElement('canvas');
+  flakeCanvas.width = flakeCanvas.height = 32;
+  const fg = flakeCanvas.getContext('2d');
+  const grad = fg.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grad.addColorStop(0, 'rgba(255,255,255,.96)');
+  grad.addColorStop(.25, 'rgba(244,250,255,.68)');
+  grad.addColorStop(.62, 'rgba(226,238,250,.18)');
+  grad.addColorStop(1, 'rgba(220,234,250,0)');
+  fg.fillStyle = grad;
+  fg.fillRect(0, 0, 32, 32);
+  const flakes = Array.from({ length: touch ? 430 : 980 }, () => ({
+    x: rand(), y: rand(), depth: rand(),
+    speed: .55 + rand() * .75, drift: .55 + rand() * .95,
+    sway: 1.1 + rand() * 2.2, phase: rand() * 6.283185,
+    amp: .0015 + rand() * .005, size: .0045 + rand() * .009,
+    bright: .55 + rand() * .45
+  }));
+
+  function paintBackdrop(source) {
+    const b = document.createElement('canvas');
+    b.width = b.height = 128;
+    const c = b.getContext('2d');
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = 'high';
+    const sw = source.videoWidth || source.naturalWidth || source.width || iw;
+    const sh = source.videoHeight || source.naturalHeight || source.height || ih;
+    const scale = Math.max(b.width / sw, b.height / sh);
+    const dw = sw * scale, dh = sh * scale;
+    c.drawImage(source, (b.width - dw) / 2, (b.height - dh) / 2, dw, dh);
+    return b;
+  }
+  function clearMedia() {
+    if (video) {
+      try { video.pause(); } catch (_) {}
+      video.removeAttribute('src');
+      try { video.load(); } catch (_) {}
+      try { video.remove(); } catch (_) {}
+    }
+    video = image = backdrop = null;
+    iw = ih = 0; kind = ''; ready = false;
+  }
+  function resume() {
+    if (video && video.paused) video.play().catch(() => {});
+  }
+  canvas.addEventListener('pointerdown', resume, { passive: true });
+  async function load(key, mediaKind) {
+    const my = ++seq;
+    clearMedia();
+    const url = window.snowMedia ? window.snowMedia(key) : key;
+    if (mediaKind === 'video') {
+      const v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true;
+      v.setAttribute('playsinline', '');
+      v.setAttribute('webkit-playsinline', '');
+      v.preload = 'auto';
+      v.style.cssText = 'position:fixed;left:-10000px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;';
+      document.body.append(v);
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Video load timed out')), 30000);
+        const ok = () => { clearTimeout(timer); resolve(); };
+        v.addEventListener('loadeddata', ok, { once: true });
+        v.addEventListener('error', () => { clearTimeout(timer); reject(new Error('Video unavailable')); }, { once: true });
+        v.src = url;
+        v.load();
+      }).catch(err => { v.removeAttribute('src'); try { v.remove(); } catch (_) {} throw err; });
+      if (my !== seq) { try { v.pause(); } catch (_) {} try { v.remove(); } catch (_) {} throw new Error('Outdated scenery'); }
+      video = v; kind = 'video'; iw = v.videoWidth; ih = v.videoHeight;
+      v.play().catch(() => {});
+    } else {
+      const img = new Image();
+      img.decoding = 'async';
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = () => reject(new Error('Image unavailable'));
+        img.src = url;
+      });
+      if (my !== seq) throw new Error('Outdated scenery');
+      image = img; kind = 'image'; iw = img.naturalWidth; ih = img.naturalHeight;
+    }
+    if (my !== seq) throw new Error('Outdated scenery');
+    backdrop = paintBackdrop(kind === 'video' ? video : image);
+    ready = true;
+    return { width: iw, height: ih, kind };
+  }
+  function release() {
+    seq++;
+    clearMedia();
+  }
+  function draw(params) {
+    const W = canvas.width, H = canvas.height;
+    if (!W || !H) return;
+    if (!ready || !iw || !ih) {
+      ctx.fillStyle = '#0a1220';
+      ctx.fillRect(0, 0, W, H);
+      return;
+    }
+    const source = kind === 'video' ? video : image;
+    const zoom = Math.max(.5, Number(params.zoom) || 1);
+    const panX = Math.max(-1, Math.min(1, Number(params.panX) || 0));
+    const panY = Math.max(-1, Math.min(1, Number(params.panY) || 0));
+    const portrait = ih > iw * 1.05, wide = W > H * 1.08;
+    // A vertical clip or portrait photo gets a soft ambient backdrop on wide
+    // screens instead of being blown up and cropped to a few pixels wide.
+    const contain = portrait && wide;
+    const scale = (contain ? Math.min(W / iw, H / ih) : Math.max(W / iw, H / ih)) * zoom;
+    const sw = iw * scale, sh = ih * scale;
+    const covers = sw >= W - .5 && sh >= H - .5;
+    if (!covers) {
+      if (backdrop) ctx.drawImage(backdrop, 0, 0, W, H);
+      else { ctx.fillStyle = '#0a1220'; ctx.fillRect(0, 0, W, H); }
+      ctx.fillStyle = 'rgba(4,9,18,.42)';
+      ctx.fillRect(0, 0, W, H);
+    }
+    const availX = Math.max(0, (sw - W) / 2), availY = Math.max(0, (sh - H) / 2);
+    const dx = (W - sw) / 2 - panX * availX;
+    const dy = (H - sh) / 2 + panY * availY;
+    if (source) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = touch ? 'medium' : 'high';
+      try { ctx.drawImage(source, 0, 0, source.videoWidth || source.naturalWidth || iw,
+        source.videoHeight || source.naturalHeight || ih, dx, dy, sw, sh); } catch (_) {}
+    }
+    // Soft white flakes in screen space. The amount follows the same snow
+    // slider as the other scenes; the photo usually already has real snow.
+    const amount = Math.max(0, Math.min(1, Number(params.intensity) || 0));
+    if (amount > .001 && !reduced) {
+      const t = Number(params.time) || 0, wind = Math.max(0, Number(params.wind) || 0);
+      const count = Math.min(flakes.length, Math.ceil(flakes.length * amount));
+      const base = H / 900;
+      ctx.save();
+      for (let i = 0; i < count; i++) {
+        const f = flakes[i];
+        const yy = (f.y + t * .048 * f.speed * (.55 + wind * .8)) % 1;
+        const xx = (f.x + t * .011 * f.drift * (.25 + wind) +
+          Math.sin(t * f.sway + f.phase) * f.amp) % 1;
+        const size = Math.max(1.2, (f.size + f.depth * .0075) * H);
+        ctx.globalAlpha = (.24 + .55 * f.depth) * f.bright * amount;
+        ctx.drawImage(flakeCanvas, xx * W - size / 2, yy * H - size / 2, size, size);
+      }
+      ctx.restore();
+    }
+  }
+  return { load, draw, release, resume, get ready() { return ready; }, get kind() { return kind; } };
 };
 
 ;
@@ -1209,6 +1374,9 @@ window.initLookSensor = function initLookSensor(options) {
   'use strict';
   const {button, tell, onStart} = options;
   const rad = Math.PI / 180;
+  // A full turn of the phone should not whip the view around.  The gain and
+  // the gentler smoothing below make the body sensor comfortable on a walk.
+  const VIEW_GAIN = .72;
   const idle = Object.freeze({dyaw: 0, dpitch: 0});
   let ticket = 0, waiting = false, active = false, stream = '';
   let deadline, fallback, prior = null, yawLeft = 0, pitchLeft = 0;
@@ -1249,8 +1417,14 @@ window.initLookSensor = function initLookSensor(options) {
       const diff = yaw - prior.yaw;
       // Near the zenith and nadir azimuth is ill-defined. Keep pitch live.
       const weight = Math.max(0, Math.min(1, (Math.min(h, prior.h) - .04) / .15));
-      yawLeft += Math.atan2(Math.sin(diff), Math.cos(diff)) * weight;
-      pitchLeft += pitch - prior.pitch;
+      const dYaw = Math.atan2(Math.sin(diff), Math.cos(diff)) * weight;
+      const dPitch = pitch - prior.pitch;
+      // Ignore tiny sensor chatter so a steady hand does not make the scene
+      // drift and wobble.
+      if (Math.abs(dYaw) > .0011 || Math.abs(dPitch) > .0011) {
+        yawLeft += dYaw;
+        pitchLeft += dPitch;
+      }
     }
     prior = {yaw, pitch, h};
     if (waiting) {
@@ -1269,13 +1443,14 @@ window.initLookSensor = function initLookSensor(options) {
   function read(dt) {
     if (!active || document.hidden || !(dt > 0)) return idle;
     const move = Math.hypot(yawLeft, pitchLeft);
-    if (move < .00022) return idle;
-    // Faster response while turning, more damping for tiny hand movements.
-    const tau = .021 + .039 / (1 + 85 * move);
-    const k = 1 - Math.exp(-Math.min(.08, dt) / tau);
-    const dyaw = yawLeft * k, dpitch = pitchLeft * k;
-    yawLeft -= dyaw;
-    pitchLeft -= dpitch;
+    if (move < .0004) return idle;
+    // More damping than before: quick sensor changes are eased in instead of
+    // snapping the view, and the response is intentionally below 1:1.
+    const tau = .038 + .085 / (1 + 55 * move);
+    const consume = 1 - Math.exp(-Math.min(.07, dt) / tau);
+    const dyaw = yawLeft * consume * VIEW_GAIN, dpitch = pitchLeft * consume * VIEW_GAIN;
+    yawLeft -= yawLeft * consume;
+    pitchLeft -= pitchLeft * consume;
     return {dyaw, dpitch};
   }
 
@@ -1566,21 +1741,26 @@ function startSnow(){
   prefs.watermark=prefs.watermark!==false;
   let qualityMode=prefs.quality;
   snowSound.setMix({master:prefs.master/100,ambience:prefs.ambience/100,steps:prefs.steps/100});
-  const spots=[
-    ['灯火小镇','WINTER TOWN',.42,5],
-    ['雪松小径','WINTER FOREST',.859,5],
-    ['冰湖晨光','FROZEN LAKE',.597,3],
-    ['静夜长桥','NIGHT BRIDGE',.612,4],
-    ['林中木屋','WOODLAND CABIN',0,0]
+  const fallbackScenes=[
+    {id:'town',name:'灯火小镇',subtitle:'WINTER TOWN',kind:'pano3d',yaw:.42,pitch:5,audio:0},
+    {id:'pines',name:'雪松小径',subtitle:'WINTER FOREST',kind:'pano3d',yaw:.859,pitch:5,audio:1},
+    {id:'lake',name:'冰湖晨光',subtitle:'FROZEN LAKE',kind:'pano3d',yaw:.597,pitch:3,audio:2},
+    {id:'bridge',name:'静夜长桥',subtitle:'NIGHT BRIDGE',kind:'pano3d',yaw:.612,pitch:4,audio:3},
+    {id:'walk',name:'林中木屋',subtitle:'WOODLAND CABIN',kind:'3d',yaw:0,pitch:0,audio:4},
+    {id:'snownight',name:'雪夜街景',subtitle:'SNOW NIGHT · LIVE',kind:'video',media:'snownight',yaw:0,pitch:0,audio:0}
   ];
+  const scenes=(window.snowScenes&&window.snowScenes.length?window.snowScenes:fallbackScenes).map((s,i)=>({...s,audio:Number.isFinite(s.audio)?s.audio:Math.min(i,4)}));
+  const spots=scenes.map(s=>[s.name,s.subtitle||'',Number(s.yaw)||0,Number(s.pitch)||0]);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch=matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints>0;
   const page=document.body,cover=$('cover'),hint=$('hint');
   const held=new Set(),pointers=new Map();
   const cards=[...document.querySelectorAll('.spot')];
   let surface=$('world'),engine,soft=false,ready=false,loading=false,idx=0,requestId=0;
-  let world=surface,forest,walking=false,walkQuality=1,requested=0,wantsWalk=true,lost=false;
-  const grove=$('forest');
+  let world=surface,forest,walking=false,walkQuality=1,requested=0,wantsMode='3d',lost=false;
+  const grove=$('forest'),flatCanvas=$('flat');
+  let flatEngine=null,flatMode=false,mode='';
+  try{ if(window.createFlatScene)flatEngine=window.createFlatScene(flatCanvas) }catch(err){ console.warn('Flat scenery unavailable',err) }
   let still=false,stillSince=0,stillKey='',print=false;
   let pose={x:0,z:0,bob:0,sway:0,moving:false};
   let yaw=0,pitch=0,vx=0,vy=0,zoom=1,goal=1,home=null,spin=false;
@@ -1590,13 +1770,19 @@ function startSnow(){
   let quality=1,samples=0,avg=0,nextAssess=0;
   const desktopLimit=(navigator.deviceMemory||8)>=8?4600000:2900000;
   const pinch=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
-  const hashes=['town','pines','lake','bridge','walk'];
-  const initialYaw=i=>walking?0:spots[i][2]*TAU;
-  const initialPitch=i=>walking?[.058,.04,.03,.045,.027][i]:spots[i][3]*Math.PI/180;
+  const hashes=scenes.map(s=>s.id);
+  const WALK_PITCH=[.058,.04,.03,.045,.027];
+  const FLAT_YAW=.55,FLAT_PITCH=.36;
+  const initialYaw=i=>mode==='flat'?0:(walking?0:spots[i][2]*TAU);
+  const initialPitch=i=>mode==='flat'?0:(walking?(WALK_PITCH[i]??.03):spots[i][3]*Math.PI/180);
   const zoomTo=n=>{goal=limit(n,.83,2.68)};
   const capPitch=n=>limit(n,-Math.PI/2,Math.PI/2);
   function clearHint(){hint.style.opacity='0'}
-  if(touch)hint.querySelector('span').textContent='滑动环顾四周 · 双指缩放';
+  const hintSpan=hint.querySelector('span');
+  function syncHint(){
+    hintSpan.textContent=flatMode?(touch?'滑动平移画面 · 双指缩放':'拖动平移画面 · 滚轮缩放'):(touch?'滑动环顾四周 · 双指缩放':'拖动环顾四周 · 滚轮拉近');
+  }
+  syncHint();
   function tell(msg){
     const t=$('toast');clearHint();t.textContent=msg;t.style.opacity='1';
     clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>t.style.opacity='0',2100);
@@ -1621,6 +1807,7 @@ function startSnow(){
     wake();
   }
   function setSpin(v){
+    if(flatMode && v)return;
     spin=v;$('auto').setAttribute('aria-pressed',String(v));
     if(spin){sensor.disable();home=null;vx=vy=0}
   }
@@ -1633,7 +1820,7 @@ function startSnow(){
     wake:()=>{intervene();wake(3600)},
     step:(x,z,angle,foot,pace)=>{forest.step(x,z,angle,foot);snowSound.step(foot,pace)}
   });
-  cards.forEach((card,i)=>card.setAttribute('aria-label',spots[i][0]+'，3D 散步'));
+  cards.forEach((card,i)=>card.setAttribute('aria-label',spots[i][0]+'，'+((scenes[i].kind==='3d'||scenes[i].kind==='pano3d')?'3D 散步':'看雪')));
   function resetView(){
     intervene();togglePanel('');sensor.recenter();
     if(walking){walk.reset();forest?.reset?.();pose=walk.tick(0,0)}
@@ -1649,6 +1836,10 @@ function startSnow(){
         :(high?(touch?1900000:2600000):fast?(touch?650000:760000):1420000);
       const cap=high?4096:fast?1920:2680;
       factor=Math.min(high?2.7:2.5,Math.sqrt(budget/(w*h)),cap/w,cap/h);
+    }else if(flatMode){
+      const budget=high?(touch?2400000:3800000):fast?(touch?650000:1000000):(touch?950000:1700000);
+      const cap=high?4096:fast?2048:2560,capH=high?4096:fast?2048:2560;
+      factor=Math.min(high?2.7:2.5,Math.sqrt(budget/(w*h)),cap/w,capH/h);
     }else if(soft){
       const budget=high?2600000:fast?900000:1720000;
       const cap=high?2048:fast?1400:1500,capH=high?2048:fast?1400:1360;
@@ -1658,7 +1849,7 @@ function startSnow(){
       const cap=high?4096:fast?2560:3584,capH=high?4096:fast?2560:3096;
       factor=Math.min(high?2.7:2.5,Math.sqrt(budget/(w*h)),cap/w,capH/h);
     }
-    const adaptive=walking?(still?1:Math.max(walkQuality,Math.min(1,Math.sqrt(421000/(w*h))))):soft?1:quality;
+    const adaptive=walking?(still?1:Math.max(walkQuality,Math.min(1,Math.sqrt(421000/(w*h))))):(soft&&!flatMode)?1:quality;
     const ceiling=high?Math.max(devicePixelRatio||1,touch?1.25:1.5):(devicePixelRatio||1);
     const ratio=Math.min(ceiling,factor)*adaptive;
     const ww=Math.max(1,Math.round(w*ratio)),hh=Math.max(1,Math.round(h*ratio));
@@ -1671,8 +1862,9 @@ function startSnow(){
     return {tanX:y*aspect,tanY:y};
   }
   function render(){
-    const params={yaw,pitch,...optics(),time,intensity:density,wind,dx:driftX,dz:driftZ,haze:.45+hazeAmount*1.1};
-    if(walking)forest.draw({...params,...pose,still,print});
+    const params={yaw,pitch,...optics(),zoom,time,intensity:density,wind,dx:driftX,dz:driftZ,haze:.45+hazeAmount*1.1};
+    if(flatMode&&flatEngine)flatEngine.draw({...params,panX:limit(yaw/FLAT_YAW,-1,1),panY:limit(pitch/FLAT_PITCH,-1,1)});
+    else if(walking)forest.draw({...params,...pose,still,print});
     else engine.draw(params);
   }
   function tick(now){
@@ -1680,7 +1872,7 @@ function startSnow(){
     if(!ready || loading || document.hidden){last=0;return}
     const elapsed=last?(now-last):0;
     dt=limit(elapsed*.001,0,.102);last=now;
-    if((!soft||walking)&&!still&&now>nextAssess&&now-prevSize>1200&&elapsed>0&&elapsed<500){
+    if((!soft||walking||flatMode)&&!still&&now>nextAssess&&now-prevSize>1200&&elapsed>0&&elapsed<500){
       avg+=elapsed;samples++;
       if(samples>=(walking?28:65)){
         if(walking){
@@ -1716,11 +1908,14 @@ function startSnow(){
         vx*=1-k;vy*=1-k;
       }
     }
+    if(flatMode){
+      yaw=limit(yaw,-FLAT_YAW,FLAT_YAW);pitch=limit(pitch,-FLAT_PITCH,FLAT_PITCH);
+    }
     zoom+= (goal-zoom)*(reduced?1:1-Math.exp(-dt*13.8));
     if(Math.abs(zoom-goal)<.0001)zoom=goal;
     density+=(amount-density)*(reduced?1:1-Math.exp(-dt*5.3));
     if(Math.abs(amount-density)<.0003)density=amount;
-    snowSound.update(idx,yaw,density,wind,walking?pose.x:0,walking?pose.z:0);
+    snowSound.update(scenes[idx]?.audio??idx,yaw,density,wind,walking?pose.x:0,walking?pose.z:0);
     if(walking){
       try {
         pose=walk.tick(dt,yaw);
@@ -1743,7 +1938,7 @@ function startSnow(){
     const fresh=world.cloneNode(false);
     world.replaceWith(fresh);world=fresh;soft=true;
     engine=window.createSnowFallback(world);
-    if(!walking){surface=world;page.dataset.render='canvas';size()}
+    if(mode==='pano'){surface=world;page.dataset.render='canvas';size()}
   }
   function leaveForest(){
     if(walking && !loading){ready=false;choose(Math.min(idx,3),true,false)}
@@ -1751,20 +1946,27 @@ function startSnow(){
   }
 
   async function choose(next,force=false,in3D=true){
-    if(next<0||next>4)return;
+    if(next<0||next>=scenes.length)return;
     togglePanel('');
-    if(in3D && (soft || lost || typeof window.createForest!=='function')){
-      in3D=false;
-      if(next===4){
-        tell('木屋需要浏览器支持 WebGL 2，请换用支持硬件加速的浏览器');
-        if(ready||loading)return;
-        next=1;
-      }else tell('当前设备使用全景模式，开启浏览器硬件加速可尝试 3D 散步');
-    }
-    if(next===idx && in3D===walking && ready && !loading && !force){resetView();return}
-    const id=++requestId;
+    let sc=scenes[next];
+    let desired=sc.kind==='video'||sc.kind==='image'?'flat':sc.kind==='3d'?'3d':(in3D?'3d':'pano');
     const first=page.dataset.ready!=='yes';
-    requested=next;wantsWalk=in3D;
+    if(desired==='3d'&&(soft||lost||typeof window.createForest!=='function')){
+      if(sc.kind==='pano3d'){
+        desired='pano';
+        tell('当前设备使用全景模式，开启浏览器硬件加速可尝试 3D 散步');
+      }else{
+        tell('这处雪景需要浏览器支持 WebGL 2，请换用允许硬件加速的浏览器');
+        if(ready||loading)return;
+        const fallback=scenes.findIndex(s=>s.kind==='pano3d');
+        if(fallback<0||fallback===next)return;
+        next=fallback;sc=scenes[next];desired='pano';in3D=false;
+      }
+    }
+    if(desired==='flat'&&!flatEngine){tell('当前浏览器无法显示照片与视频雪景');return}
+    if(next===idx&&desired===mode&&ready&&!loading&&!force){resetView();return}
+    const id=++requestId;
+    requested=next;wantsMode=desired;
     loading=true;held.clear();pointers.clear();walk.show(false);setSpin(false);
     if(!first||next!==0){
       cover.classList.remove('first');
@@ -1777,57 +1979,71 @@ function startSnow(){
     let timer,result;
     try{
       let photo,task;
-      if(in3D){
+      if(desired==='3d'){
         task=window.createForest(grove,next,{quality:qualityMode}).then(m=>{
           if(requestId!==id||!loading){m.dispose();throw Error('Outdated scene')}
           return m;
         });
-      }else{
+      }else if(desired==='pano'){
         photo=new Image();photo.decoding='async';
         photo.src=window.snowAsset('pano'+next);
         task=photo.decode().catch(()=>{
           photo.src=window.snowAsset('lite'+next);
           return photo.decode();
         });
+      }else{
+        task=flatEngine.load(sc.media,sc.kind);
       }
       const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Scene loading timed out')),45000)});
       result=await Promise.race([task,timeout]);
       if(!first&&!reduced)await new Promise(r=>setTimeout(r,130));
-      if(id!==requestId){if(in3D)result?.dispose();return}
-      if(in3D){
-        engine.release?.();forest?.dispose();forest=result;
+      if(id!==requestId){if(desired==='3d')result?.dispose();return}
+      if(desired==='3d'){
+        engine.release?.();flatEngine?.release();forest?.dispose();forest=result;
         walk.setObstacles(forest.obstacles,forest.bounds);walk.reset();forest.reset?.();
         pose={x:0,z:0,bob:0,sway:0,moving:false};
-      }else{
+      }else if(desired==='pano'){
         try {engine.load(photo,next)}
         catch(e){
           if(soft)throw e;
           console.warn('Using canvas renderer',e);
           switchToCPU();engine.load(photo,next);
         }
-        forest?.dispose();forest=null;
+        forest?.dispose();forest=null;flatEngine?.release();
+      }else{
+        engine.release?.();forest?.dispose();forest=null;
       }
-      idx=next;walking=in3D;still=false;stillKey='';stillSince=performance.now();walkQuality=1;
-      surface=walking?grove:world;
-      world.hidden=walking;grove.hidden=!walking;
-      page.dataset.render=walking?'forest':soft?'canvas':'webgl2';
+      idx=next;mode=desired;walking=desired==='3d';flatMode=desired==='flat';
+      still=false;stillKey='';stillSince=performance.now();walkQuality=1;
+      surface=walking?grove:flatMode?flatCanvas:world;
+      world.hidden=walking||flatMode;grove.hidden=!walking;flatCanvas.hidden=!flatMode;
+      page.dataset.render=walking?'forest':flatMode?'flat':soft?'canvas':'webgl2';
       yaw=initialYaw(idx);pitch=initialPitch(idx);
       zoom=goal=1;home=null;vx=vy=0;last=0;avg=samples=nextAssess=0;sensor.recenter();
       size();render();ready=true;
       walk.show(walking);
-      $('stroll').hidden=idx===4||soft;
-      $('stroll').querySelector('span').textContent=walking?'看实拍':'3D 散步';
-      $('stroll').querySelector('use').setAttribute('href',walking?'#mountain':'#steps');
-      $('stroll').title=walking?'切换到实拍照片，原地环顾':'在三维场景里自由行走';
+      page.classList.toggle('flat-mode',flatMode);
+      syncHint();
+      const hasPano=sc.kind==='pano3d';
+      $('stroll').hidden=!hasPano||soft;
+      if(hasPano){
+        $('stroll').querySelector('span').textContent=walking?'看实拍':'3D 散步';
+        $('stroll').querySelector('use').setAttribute('href',walking?'#mountain':'#steps');
+        $('stroll').title=walking?'切换到实拍照片，原地环顾':'在三维场景里自由行走';
+      }
       cards.forEach((c,i)=>{c.setAttribute('aria-pressed',String(i===idx));if(soft)c.setAttribute('aria-label',spots[i][0])});
-      $('place').textContent=spots[idx][0];$('subtitle').textContent=walking?spots[idx][1]:'360° PANORAMA';
+      $('place').textContent=spots[idx][0];
+      $('subtitle').textContent=desired==='pano'?'360° PANORAMA':spots[idx][1];
       page.dataset.ready='yes';page.dataset.index=String(idx);
-      if(!soft && location.protocol!=='file:'){
-        const hash=walking?(idx===0?'':'#'+hashes[idx]):'#photo'+idx;
+      if(!soft&&location.protocol!=='file:'){
+        let hash;
+        if(desired==='pano')hash='#photo'+idx;
+        else if(desired==='3d')hash=idx===0?'':'#'+hashes[idx];
+        else hash='#'+hashes[idx];
         if(hash!==location.hash)try{history.replaceState(null,'',location.pathname+location.search+hash)}catch(_){}
       }
       if(!first||walking)clearHint();else setTimeout(clearHint,5200);
-      if(!walking&&!soft&&in3D===false)tell('实拍全景 · 原地环顾，点「3D 散步」即可走动');
+      if(desired==='pano'&&!soft)tell('实拍全景 · 原地环顾，点「3D 散步」即可走动');
       wake(first?6300:3800);
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         if(id!==requestId)return;
@@ -1837,14 +2053,16 @@ function startSnow(){
     }catch(e){
       if(id!==requestId)return;
       console.warn('Scene unavailable',e);
-      if(in3D){
-        ready=false;choose(next===4?1:next,true,false);
+      if(desired==='3d'&&sc.kind==='pano3d'){
+        ready=false;choose(next,true,false);
+      }else if(desired==='3d'&&!ready){
+        ready=false;choose(1,true,false);
       }else{
         cover.classList.remove('loading');cover.hidden=ready;
         walk.show(walking&&ready);wake();
         if(!ready)togglePanel('locations');
       }
-      tell(in3D?'暂时无法加载 3D 散步，先看看实拍全景':'未能载入雪景，点「换景」选择其他地点');
+      tell(desired==='3d'?'暂时无法加载 3D 散步，先看看实拍全景':'未能载入雪景，点「换景」选择其他地点');
     }finally{clearTimeout(timer);if(id===requestId)loading=false}
   }
   try{
@@ -1852,13 +2070,16 @@ function startSnow(){
     surface.addEventListener('webglcontextlost',event=>{
       event.preventDefault();
       if(soft)return;
-      switchToCPU();if(!walking&&!loading){ready=false;choose(idx,true,false)}
+      switchToCPU();if(mode==='pano'&&!loading){ready=false;choose(idx,true,false)}
     });
   }catch(err){console.info('Software mode',String(err));switchToCPU()}
   grove.addEventListener('webglcontextlost',e=>{
     e.preventDefault();lost=true;
-    if(loading&&wantsWalk){ready=false;choose(requested===4?1:requested,true,false);tell('3D 画面中断，已切回全景')}
-    else if(walking&&!loading)leaveForest();
+    if(loading&&wantsMode==='3d'){
+      ready=false;
+      const fallback=scenes[requested]?.kind==='pano3d'?requested:1;
+      choose(fallback,true,false);tell('3D 画面中断，已切回全景');
+    }else if(walking&&!loading)leaveForest();
   });
   grove.addEventListener('webglcontextrestored',()=>{lost=false;});
   let travel=0,wasPinch=false,wasUI=false;
@@ -1979,11 +2200,21 @@ function startSnow(){
   for(const kind of ['master','ambience','steps'])setVolume(kind,prefs[kind],false);
   setWatermark(prefs.watermark,false);
   cards.forEach((b,i)=>b.onclick=()=>choose(i));
-  $('stroll').onclick=()=>{if(!loading&&idx!==4)choose(idx,false,!walking)};
+  $('stroll').onclick=()=>{if(!loading&&scenes[idx]?.kind==='pano3d')choose(idx,false,!walking)};
   $('scene').onclick=()=>togglePanel('locations');
   $('fall').onclick=()=>togglePanel('weather');
   $('more').onclick=()=>togglePanel('settings');
   $('origin').onclick=resetView;
+  let secretClicks=0,secretTimer;
+  $('origin').addEventListener('click',()=>{
+    if(scenes[idx]?.id!=='snownight'){secretClicks=0;return}
+    clearTimeout(secretTimer);secretClicks++;
+    secretTimer=setTimeout(()=>secretClicks=0,1800);
+    if(secretClicks>=5){
+      secretClicks=0;
+      tell('有人说我看不到雪？现在这里有 '+scenes.length+' 个景了。');
+    }
+  });
   document.querySelectorAll('.close').forEach(c=>c.onclick=()=>togglePanel(''));
   $('auto').onclick=()=>{
     togglePanel('');setSpin(!spin);wake(2300);
@@ -2076,7 +2307,7 @@ function startSnow(){
     if(k==='+'||k==='='||k==='-'){home=null;zoomTo(goal*(k==='-'?.84:1.19));clearHint()}
     if(k===' '){e.preventDefault();$('auto').click()}
     if(k==='0'||k==='Home')resetView();
-    if(/^[1-5]$/.test(k))choose(Number(k)-1);
+    if(/^[1-9]$/.test(k))choose(Number(k)-1);
     if(k.toLowerCase()==='h'){if(page.classList.contains('quiet'))wake();else{togglePanel('');page.classList.add('quiet')}}
     if(k.toLowerCase()==='p'||k.toLowerCase()==='s'&&!walking)$('snap').click();
     if(k.toLowerCase()==='m')$('audio').click();
@@ -6227,7 +6458,6 @@ void main(){
       }`}));return n.renderOrder=-8,s.add(n),n}function ch(s,e){let t=new Set,n=new Set,i=new Set(Object.values(e));s.traverse(r=>{if(r.isInstancedMesh&&r.dispose(),r.geometry&&!r.isSprite&&t.add(r.geometry),r.material)for(let o of[].concat(r.material))n.add(o)});for(let r of t)r.dispose();for(let r of n){for(let o of Object.values(r.uniforms||{}))o?.value?.isTexture&&i.add(o.value);for(let o of Object.values(r))o?.isTexture&&i.add(o);r.dispose()}for(let r of i)r.dispose();s.clear()}var g0;window.createForest=async function(s,e=4,t={}){let n=t.quality||"auto",i=g0??(g0=new Fo({canvas:s,alpha:!1,antialias:!0,powerPreference:"high-performance"})),r=new pt(65,1,.045,228),o=new Fs,a=new Fs,c=matchMedia("(pointer:coarse)").matches,[l,h,u,f,d,m,_,g]=tS[e],p=o.fog=new Ar(l,h);o.background=p.color;let M=[291872,784324,148765,644019,239512][e],y=()=>(M=Math.imul(1664525,M)+1013904223>>>0)/4294967296,x=(E,b)=>E+y()*(b-E),w=new Gs,S={},A=["snow","norm","arm",...[["gable","shop","dusk","timber","bark","pine","boughs"],["pine","bark","dusk","boughs","timber"],["lite2","bark","timber","pine","boughs"],["lite3","bark","timber","gable","shop"],["pine","bark","dusk","boughs","timber"]][e]];try{let ge=function(N){if(W)return;(s.width!==ce||s.height!==pe)&&(ce=s.width,pe=s.height,i.setSize(ce,pe,!1)),p.density=(h+N.intensity*u)*(N.haze??1),E.material.uniforms.t.value=N.time,E.material.uniforms.snow.value=N.intensity,r.aspect=N.tanX/N.tanY,r.fov=2*Math.atan(N.tanY)*180/Qb,r.updateProjectionMatrix(),r.position.set(N.x+jb(N.yaw)*N.sway,U(N.x,N.z)+1.6+N.bob,-N.z+$b(N.yaw)*N.sway),r.rotation.set(N.pitch,-N.yaw,0,"YXZ"),E.position.copy(r.position);let G=j?Math.min(.1,Math.max(0,N.time-j)):0;j=N.time,O?.(N.time,N,r),B?.animate(N.time,N),k.tick(N,r),J.tick(r,G,N.moving),$.paint(N,ce,pe)},he=function(){W||(W=!0,$.dispose(),ch(a,{}),ch(o,S),i.renderLists.dispose())};await Promise.all(A.map(async N=>{let G=await w.loadAsync(window.snowAsset(N));N!=="norm"&&N!=="arm"&&(G.colorSpace=vt),["pine","boughs","gable","shop"].includes(N)||(G.wrapS=G.wrapT=Un),["lite2","dusk","night"].includes(N)||(G.anisotropy=Math.min(c?2:4,i.capabilities.getMaxAnisotropy())),S[N]=G})),e===3&&(S.night=S.lite3);let E=nS(o,S.lite2||S.night||S.dusk,e),b=new Ur(f,d,m),v=new Yi(_,g);e===1?v.position.set(13,8,-20):e===2?v.position.set(5.15,4.1,-20):v.position.set(-16,19,12),o.add(b,v);let T={T:Vr,scene:o,live:a,maps:S,index:e,touch:c,rand:y,between:x,quality:n},{ground:U,obstacles:C,bounds:D,lights:z,animate:O,heroes:H}=eS[e](T),B=await p0({...T,ground:U},H),k=c0(Vr,a,U,z),J=m0(Vr,a),$=Rg(Vr,i,o,a,r,c),ce,pe,W=!1,j=0;return{draw:ge,step:k.step,obstacles:C,bounds:D,reset:k.clear,dispose:he,heroes:B?.count||0}}catch(E){throw ch(a,{}),ch(o,S),E}};})();
 
 </script>
-
 
 <script>startSnow();</script>
 </body>
