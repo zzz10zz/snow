@@ -268,6 +268,11 @@ THE SOFTWARE.
        </div>
      </div>
      <div class="group">
+       <div class="label">体感灵敏度</div>
+       <div class="mixrow"><label for="sensor-range">灵敏度</label><input id="sensor-range" type="range" min="50" max="150" value="100" step="5" aria-label="体感灵敏度"><output for="sensor-range" id="sensor-out">100%</output></div>
+       <div class="note">向左更柔和，向右反应更快；调整会立即生效并保存在此设备。</div>
+     </div>
+     <div class="group">
        <div class="label">声音混音</div>
        <div class="mixrow"><label for="vol-master">总音量</label><input id="vol-master" type="range" min="0" max="100" value="95" step="1" aria-label="总音量"><output for="vol-master" id="vol-master-out">95%</output></div>
        <div class="mixrow"><label for="vol-ambience">环境声</label><input id="vol-ambience" type="range" min="0" max="100" value="90" step="1" aria-label="环境声"><output for="vol-ambience" id="vol-ambience-out">90%</output></div>
@@ -1377,6 +1382,7 @@ window.initLookSensor = function initLookSensor(options) {
   // A full turn of the phone should not whip the view around.  The gain and
   // the gentler smoothing below make the body sensor comfortable on a walk.
   const VIEW_GAIN = .72;
+  let sensitivity = Math.max(50, Math.min(150, Number(options.sensitivity) || 100));
   const idle = Object.freeze({dyaw: 0, dpitch: 0});
   let ticket = 0, waiting = false, active = false, stream = '';
   let deadline, fallback, prior = null, yawLeft = 0, pitchLeft = 0;
@@ -1448,7 +1454,8 @@ window.initLookSensor = function initLookSensor(options) {
     // snapping the view, and the response is intentionally below 1:1.
     const tau = .038 + .085 / (1 + 55 * move);
     const consume = 1 - Math.exp(-Math.min(.07, dt) / tau);
-    const dyaw = yawLeft * consume * VIEW_GAIN, dpitch = pitchLeft * consume * VIEW_GAIN;
+    const gain = VIEW_GAIN * sensitivity / 100;
+    const dyaw = yawLeft * consume * gain, dpitch = pitchLeft * consume * gain;
     yawLeft -= yawLeft * consume;
     pitchLeft -= pitchLeft * consume;
     return {dyaw, dpitch};
@@ -1501,7 +1508,11 @@ window.initLookSensor = function initLookSensor(options) {
   window.addEventListener('pageshow', recenter);
   window.addEventListener('orientationchange', recenter);
   window.screen?.orientation?.addEventListener?.('change', recenter);
-  return {read, recenter, disable, get enabled() { return active; }};
+  return {
+    read, recenter, disable,
+    setSensitivity(value) { sensitivity = Math.max(50, Math.min(150, Number(value) || 100)); },
+    get enabled() { return active; }
+  };
 };
 
 ;
@@ -1726,7 +1737,7 @@ function startSnow(){
   const $=id=>document.getElementById(id);
   const TAU=Math.PI*2,limit=(x,a,b)=>Math.max(a,Math.min(b,x));
   const STORE='snow.settings.v1';
-  const defaults={snow:54,wind:35,haze:50,quality:'auto',master:95,ambience:90,steps:100,watermark:true};
+  const defaults={snow:54,wind:35,haze:50,quality:'auto',master:95,ambience:90,steps:100,sensor:100,watermark:true};
   let prefs={...defaults};
   try{
     const saved=JSON.parse(localStorage.getItem(STORE)||'null');
@@ -1738,6 +1749,7 @@ function startSnow(){
   prefs.master=limit(Number(prefs.master)||0,0,100);
   prefs.ambience=limit(Number(prefs.ambience)||0,0,100);
   prefs.steps=limit(Number(prefs.steps)||0,0,100);
+  prefs.sensor=limit(Math.round(Number(prefs.sensor)||100),50,150);
   prefs.quality=['auto','high','performance'].includes(prefs.quality)?prefs.quality:'auto';
   prefs.watermark=prefs.watermark!==false;
   let qualityMode=prefs.quality;
@@ -1816,7 +1828,7 @@ function startSnow(){
     clearHint();setSpin(false);home=null;vx=vy=0;
   }
   $('sensor').addEventListener('click',()=>togglePanel(''));
-  const sensor=window.initLookSensor({button:$('sensor'),tell,onStart:intervene});
+  const sensor=window.initLookSensor({button:$('sensor'),tell,onStart:intervene,sensitivity:prefs.sensor});
   const walk=window.initWalking({
     wake:()=>{intervene();wake(3600)},
     step:(x,z,angle,foot,pace)=>{forest.step(x,z,angle,foot);snowSound.step(foot,pace)}
@@ -2181,6 +2193,15 @@ function startSnow(){
     snowSound.setMix({master:prefs.master/100,ambience:prefs.ambience/100,steps:prefs.steps/100});
     if(remember)savePrefs();
   }
+  function setSensorSensitivity(value,remember=true){
+    const v=limit(Math.round((Number(value)||100)/5)*5,50,150);
+    prefs.sensor=v;
+    sensor.setSensitivity(v);
+    $('sensor-range').value=v;
+    $('sensor-range').style.setProperty('--n',(v-50)+'%');
+    $('sensor-out').value=v+'%';
+    if(remember)savePrefs();
+  }
   function setWatermark(on,remember=true){
     prefs.watermark=!!on;
     const b=$('watermark');
@@ -2196,10 +2217,12 @@ function startSnow(){
   for(const kind of ['master','ambience','steps']){
     $('vol-'+kind).oninput=e=>setVolume(kind,e.target.value);
   }
+  $('sensor-range').oninput=e=>setSensorSensitivity(e.target.value);
   $('watermark').onclick=()=>setWatermark(!prefs.watermark);
   changeSnow(prefs.snow,false);changeWind(prefs.wind,false);changeHaze(prefs.haze,false);
   setQuality(qualityMode,false);
   for(const kind of ['master','ambience','steps'])setVolume(kind,prefs[kind],false);
+  setSensorSensitivity(prefs.sensor,false);
   setWatermark(prefs.watermark,false);
   cards.forEach((b,i)=>b.onclick=()=>choose(i));
   $('stroll').onclick=()=>{if(!loading&&scenes[idx]?.kind==='pano3d')choose(idx,false,!walking)};
